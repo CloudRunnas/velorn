@@ -133,6 +133,26 @@ export function buildSplitRightPieceCarryOver(clip, splitTime, { remainder, link
   return carried
 }
 
+/**
+ * Links for the right-hand pieces when several clips are cut at one time.
+ * Clips that share a link and are cut together keep a link among their right
+ * pieces, under a new id, so both sides of the cut move separately. Returns a
+ * lookup from clip to link id; null means the right piece stays unlinked.
+ */
+export function buildRightPieceLinkLookup(clips, seed) {
+  const linkOf = (clip) => (typeof clip?.linkGroupId === 'string' ? clip.linkGroupId.trim() : '')
+  const counts = new Map()
+  for (const clip of clips) {
+    const linkId = linkOf(clip)
+    if (linkId) counts.set(linkId, (counts.get(linkId) || 0) + 1)
+  }
+  const rightLinkIds = new Map()
+  for (const [linkId, count] of counts) {
+    if (count > 1) rightLinkIds.set(linkId, `link-split-${seed}-${rightLinkIds.size}`)
+  }
+  return (clip) => rightLinkIds.get(linkOf(clip)) || null
+}
+
 /** Source-trim correction for the left-hand piece, or null when none is needed. */
 export function buildSplitLeftPieceUpdates(clip, splitTime, remainder) {
   return getSplitSourceTrims(clip, splitTime, remainder)?.left || null

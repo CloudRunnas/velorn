@@ -20,7 +20,7 @@ import { DEFAULT_SHAPE_MASK, DEFAULT_SPLINE_POINTS, SHAPE_MASK_TYPES, normalizeS
 import { clampTrackPan, clampTrackVolume } from '../utils/audioTrackAudibility'
 import { normalizeAudioInserts } from '../utils/audioInserts'
 import { buildAudioClipSplitState } from '../utils/audioClipSplit'
-import { buildSplitLeftPieceUpdates, buildSplitRightPieceCarryOver } from '../utils/clipSplit.mjs'
+import { buildRightPieceLinkLookup, buildSplitLeftPieceUpdates, buildSplitRightPieceCarryOver } from '../utils/clipSplit.mjs'
 import { getProjectAssetReferences } from '../utils/projectAssetReferences.mjs'
 import {
   MUSIC_KEY_SCALES,
@@ -3401,12 +3401,12 @@ function getClipEndTime(clip) {
 // left piece and add a new right piece, which then inherits everything else
 // authored on the uncut clip (speed, keyframes, colour, mask, name, label).
 // Caller owns history.
-function splitTimelineClipAtTime(clip, splitPosition) {
+function splitTimelineClipAtTime(clip, splitPosition, rightLinkGroupId = null) {
   const splitTime = splitPosition - clip.startTime
   const rightClip = addSplitRightPiece(clip, splitPosition)
   if (!rightClip?.id) return rightClip
   const remainder = clip.duration - splitTime
-  const carryOver = buildSplitRightPieceCarryOver(clip, splitTime, { remainder })
+  const carryOver = buildSplitRightPieceCarryOver(clip, splitTime, { remainder, linkGroupId: rightLinkGroupId })
   const leftUpdates = buildSplitLeftPieceUpdates(clip, splitTime, remainder)
   let finished = rightClip
   useTimelineStore.setState((state) => ({
@@ -3420,6 +3420,14 @@ function splitTimelineClipAtTime(clip, splitPosition) {
     }),
   }))
   return finished
+}
+
+// Cuts several clips at one time. Picture and sound that were linked stay
+// linked on the right side too, as after a cut made by hand.
+function splitTimelineClipsTogether(clips, splitPosition) {
+  const seed = `${useTimelineStore.getState().clipCounter || 0}-${Date.now().toString(36)}`
+  const rightLinkFor = buildRightPieceLinkLookup(clips, seed)
+  return clips.map((clip) => splitTimelineClipAtTime(clip, splitPosition, rightLinkFor(clip)))
 }
 
 function addSplitRightPiece(clip, splitPosition) {
@@ -3579,16 +3587,13 @@ function handleSplitClip(payload = {}) {
   }
 
   useTimelineStore.getState().saveToHistory?.()
-  const splits = []
-  for (const clip of targets) {
-    const rightClip = splitTimelineClipAtTime(clip, timeSeconds)
-    splits.push({
-      leftClipId: clip.id,
-      rightClipId: rightClip?.id || null,
-      trackId: clip.trackId,
-      name: clip.name || clip.id,
-    })
-  }
+  const rightClips = splitTimelineClipsTogether(targets, timeSeconds)
+  const splits = targets.map((clip, index) => ({
+    leftClipId: clip.id,
+    rightClipId: rightClips[index]?.id || null,
+    trackId: clip.trackId,
+    name: clip.name || clip.id,
+  }))
 
   return {
     success: true,
@@ -3691,12 +3696,8 @@ function handleExtractRange(payload = {}) {
 
   // Split boundary clips first, re-planning between passes because splits
   // change clip ids and extents.
-  for (const clip of planExtractRange({ ...payload, ripple: plan.ripple }).splitAtStart) {
-    splitTimelineClipAtTime(clip, plan.start)
-  }
-  for (const clip of planExtractRange({ ...payload, ripple: plan.ripple }).splitAtEnd) {
-    splitTimelineClipAtTime(clip, plan.end)
-  }
+  splitTimelineClipsTogether(planExtractRange({ ...payload, ripple: plan.ripple }).splitAtStart, plan.start)
+  splitTimelineClipsTogether(planExtractRange({ ...payload, ripple: plan.ripple }).splitAtEnd, plan.end)
 
   const finalPlan = planExtractRange({ ...payload, ripple: plan.ripple })
   const removedIds = []
