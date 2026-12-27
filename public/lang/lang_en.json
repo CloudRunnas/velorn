@@ -898,6 +898,7 @@
           "revealInAssets": "Reveal clip asset in the Assets panel",
           "previousMarker": "Jump to previous marker",
           "nextMarker": "Jump to next marker",
+          "toggleMarkerList": "Show or hide the marker list",
           "frameAll": "Frame all timeline content",
           "zoomToSelection": "Zoom to selection / restore previous view",
           "zoomOut": "Zoom out timeline",
@@ -1335,6 +1336,13 @@
       "trackHeightTall": "Tall tracks — room for waveforms and keyframes",
       "zoomOut": "Zoom Out",
       "zoomIn": "Zoom In"
+    },
+    "markerList": {
+      "title": "Markers",
+      "close": "Close",
+      "search": "Search",
+      "namedOnly": "Show named markers only",
+      "none": "No markers found"
     }
   },
   "apiKey": {
