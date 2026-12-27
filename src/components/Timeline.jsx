@@ -70,6 +70,7 @@ import { captureBeatMarkerRequest, isBeatMarkerRequestCurrent, buildDetectedBeat
 import { getClipPlaybackTimeAtTimeline } from '../utils/clipPlaybackTiming'
 import { canRevealAssetInFileManager, getRevealInFileManagerLabel, revealAssetInFileManager } from '../utils/revealInFileManager'
 import { useI18n } from '../i18n/I18nContext'
+import MarkerRenameDialog from './MarkerRenameDialog'
 import { quoteCssFontFamily } from '../utils/fontFamily'
 
 const TRANSITION_DEFAULT_DURATION_KEY = 'comfystudio-transition-default-duration-frames'
@@ -3427,6 +3428,9 @@ function Timeline({ onActiveToolChange, onStatusChange }) {
     return true
   }, [ensureTimelineTimeVisible, setPlayheadPosition, visibleClipBoundaryTimes])
 
+  const [renamingMarkerId, setRenamingMarkerId] = useState(null)
+  const renamingMarker = markers.find((marker) => marker.id === renamingMarkerId) || null
+
   const jumpPlayheadToMarker = useCallback((direction) => {
     if (!Number.isFinite(direction) || direction === 0 || markerNavigationTargets.length === 0) return false
 
@@ -3676,6 +3680,15 @@ function Timeline({ onActiveToolChange, onStatusChange }) {
       if (matchEditorHotkey(e, editorHotkeys[EDITOR_HOTKEY_IDS.ADD_MARKER])) {
         e.preventDefault()
         addMarker(getLivePlayhead())
+        return
+      }
+
+      if (matchEditorHotkey(e, editorHotkeys[EDITOR_HOTKEY_IDS.RENAME_MARKER])) {
+        const state = useTimelineStore.getState()
+        if (!e.repeat && state.markers.some((marker) => marker.id === state.selectedMarkerId)) {
+          e.preventDefault()
+          setRenamingMarkerId(state.selectedMarkerId)
+        }
         return
       }
 
@@ -8295,7 +8308,7 @@ function Timeline({ onActiveToolChange, onStatusChange }) {
                     e.stopPropagation()
                     removeMarker(marker.id)
                   }}
-                  title={`${markerLabel} - ${formatTimelineTimecode(marker.time)} (right-click to remove)`}
+                  title={`${markerLabel} - ${formatTimelineTimecode(marker.time)}${marker.description ? `\n${marker.description}` : ''}\n(right-click to remove)`}
                 >
                   <Flag className="w-2.5 h-2.5" />
                 </button>
@@ -8950,6 +8963,19 @@ function Timeline({ onActiveToolChange, onStatusChange }) {
       {slipRefusal && <SlipEditPreview reason={slipRefusal.reason} anchor={slipRefusal.anchor} fps={timecodeFps} />}
       {slideState && slidePreview?.feedback && <SlideEditPreview feedback={slidePreview.feedback} anchor={slidePreview.anchor} fps={timecodeFps} />}
       {slideRefusal && <SlideEditPreview reason={slideRefusal.reason} anchor={slideRefusal.anchor} fps={timecodeFps} />}
+
+      {renamingMarker && (
+        <MarkerRenameDialog
+          key={renamingMarker.id}
+          initialName={renamingMarker.label || ''}
+          initialDescription={renamingMarker.description || ''}
+          onClose={() => setRenamingMarkerId(null)}
+          onSubmit={(name, description) => {
+            useTimelineStore.getState().renameMarker(renamingMarker.id, name, description)
+            setRenamingMarkerId(null)
+          }}
+        />
+      )}
 
       {moveOffsetDialogOpen && (
         <div

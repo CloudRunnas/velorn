@@ -892,6 +892,7 @@
           "toggleRipple": "Toggle ripple edit",
           "toggleClipEnabled": "Enable or disable selected clips",
           "addMarker": "Add marker at playhead",
+          "renameMarker": "Rename selected marker",
           "previousClipBoundary": "Jump to previous visible clip boundary",
           "nextClipBoundary": "Jump to next visible clip boundary",
           "matchFrame": "Match frame (open clip source at the playhead frame)",
@@ -1282,6 +1283,15 @@
     }
   },
   "timelineEditor": {
+    "markerRename": {
+      "title": "Rename marker",
+      "name": "Name",
+      "description": "Description",
+      "descriptionPlaceholder": "What happens here, what to change, notes for review",
+      "descriptionHint": "Ctrl+Enter saves",
+      "cancel": "Cancel",
+      "save": "Save"
+    },
     "tooltips": {
       "addVideoTrack": "Add video track",
       "addMonoAudioTrack": "Add mono audio track",
