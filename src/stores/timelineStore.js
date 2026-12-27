@@ -2271,8 +2271,13 @@ export const useTimelineStore = create(
             ? idCounter
             : Math.max((state.clipCounter || 1) + 1, getNextClipCounter(updatedClips, state.clipCounter || 1) + 1)
           const nextId = `clip-${splitIdBase + clipsToAdd.length}`
+          // The rest behind the new clip gets a link of its own, as after a
+          // cut. It is built from the old link and the position, so picture
+          // and sound that are overwritten one after the other still match.
+          const linkGroupId = getNormalizedLinkGroupId(clip.linkGroupId)
           clipsToAdd.push({
             ...clip,
+            ...(linkGroupId ? { linkGroupId: `${linkGroupId}-after-${Math.round(secondPartStart * 1000)}` } : {}),
             id: nextId,
             startTime: secondPartStart,
             duration: secondPartDuration,
@@ -3941,7 +3946,11 @@ export const useTimelineStore = create(
 
       const audioTrackIds = new Set(state.tracks.filter(t => t.type === 'audio').map(t => t.id))
       const shouldSyncAudio = target.type === 'video'
-      const isLinkedAudio = (clip) => shouldSyncAudio && clip.assetId === target.assetId && audioTrackIds.has(clip.trackId)
+      const linkGroupId = getNormalizedLinkGroupId(target.linkGroupId)
+      // Only the link says which sound belongs to this picture. Another piece
+      // cut from the same file has its own sound.
+      const isLinkedAudio = (clip) => shouldSyncAudio && linkGroupId !== null
+        && getNormalizedLinkGroupId(clip.linkGroupId) === linkGroupId && audioTrackIds.has(clip.trackId)
 
       const computeNext = (clip) => {
         if (clip.type === 'image') return { ...clip, speed: 1 }
@@ -4031,7 +4040,11 @@ export const useTimelineStore = create(
 
       const audioTrackIds = new Set(state.tracks.filter(t => t.type === 'audio').map(t => t.id))
       const shouldSyncAudio = target.type === 'video'
-      const isLinkedAudio = (clip) => shouldSyncAudio && clip.assetId === target.assetId && audioTrackIds.has(clip.trackId)
+      const linkGroupId = getNormalizedLinkGroupId(target.linkGroupId)
+      // Only the link says which sound belongs to this picture. Another piece
+      // cut from the same file has its own sound.
+      const isLinkedAudio = (clip) => shouldSyncAudio && linkGroupId !== null
+        && getNormalizedLinkGroupId(clip.linkGroupId) === linkGroupId && audioTrackIds.has(clip.trackId)
 
       return {
         clips: state.clips.map(clip =>
