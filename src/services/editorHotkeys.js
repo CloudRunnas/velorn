@@ -10,6 +10,7 @@ export const EDITOR_HOTKEY_IDS = {
   NEXT_CLIP_BOUNDARY: 'timeline.nextClipBoundary',
   PREVIOUS_MARKER: 'timeline.previousMarker',
   NEXT_MARKER: 'timeline.nextMarker',
+  TOGGLE_MARKER_LIST: 'timeline.toggleMarkerList',
   PLAY_AROUND: 'timeline.playAround',
   FRAME_ALL: 'timeline.frameAll',
   ZOOM_TO_SELECTION: 'timeline.zoomToSelection',
@@ -119,6 +120,12 @@ export const EDITOR_HOTKEY_DEFINITIONS = [
     label: 'Jump to next marker',
     description: 'Timeline navigation',
     defaultBinding: 'Shift+ArrowDown',
+  },
+  {
+    id: EDITOR_HOTKEY_IDS.TOGGLE_MARKER_LIST,
+    label: 'Show or hide the marker list',
+    description: 'Timeline navigation',
+    defaultBinding: 'Shift+N',
   },
   {
     id: EDITOR_HOTKEY_IDS.PLAY_AROUND,

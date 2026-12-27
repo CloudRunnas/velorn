@@ -896,6 +896,7 @@
           "revealInAssets": "クリップ素材を素材パネルに表示",
           "previousMarker": "前のマーカーへ移動",
           "nextMarker": "次のマーカーへ移動",
+          "toggleMarkerList": "マーカーリストの表示/非表示",
           "frameAll": "タイムライン全体を表示",
           "zoomToSelection": "選択範囲を表示 / 前の表示に戻す",
           "zoomOut": "タイムラインを縮小",
@@ -1333,6 +1334,13 @@
       "trackHeightTall": "高く表示 — 波形とキーフレーム用の領域を確保",
       "zoomOut": "縮小",
       "zoomIn": "拡大"
+    },
+    "markerList": {
+      "title": "マーカー",
+      "close": "閉じる",
+      "search": "検索",
+      "namedOnly": "名前付きマーカーのみ表示",
+      "none": "マーカーが見つかりません"
     }
   },
   "apiKey": {

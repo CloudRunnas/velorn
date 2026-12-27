@@ -46,6 +46,7 @@ import {
 import { getSpriteFramePosition } from '../services/thumbnailSprites'
 import { getEffectTypeDefinition } from '../utils/effects'
 import { isTextEditingElement } from '../utils/keyboardFocus'
+import MarkerListPanel from './MarkerListPanel'
 import { hasVisibleKeyboardModal, isNativeTextKeyboardEvent } from '../utils/transportKeyboardGuards.mjs'
 import {
   formatSecondsFrames,
@@ -3452,6 +3453,13 @@ function Timeline({ onActiveToolChange, onStatusChange }) {
     return true
   }, [ensureTimelineTimeVisible, markerNavigationTargets, selectMarker, setPlayheadPosition])
 
+  const [markerListOpen, setMarkerListOpen] = useState(false)
+  const jumpToListedMarker = (marker) => {
+    setPlayheadPosition(marker.time, { snap: true })
+    ensureTimelineTimeVisible(marker.time)
+    selectMarker(marker.id)
+  }
+
   // Envelope point editing is local to one selection and tool context.
   const audioEnvelopeTargetId = useMemo(() => (
     getSingleAudioEnvelopeTarget(clips, tracks, selectedClipIds)?.id
@@ -3718,6 +3726,12 @@ function Timeline({ onActiveToolChange, onStatusChange }) {
       if (matchEditorHotkey(e, editorHotkeys[EDITOR_HOTKEY_IDS.NEXT_MARKER])) {
         e.preventDefault()
         jumpPlayheadToMarker(1)
+        return
+      }
+
+      if (matchEditorHotkey(e, editorHotkeys[EDITOR_HOTKEY_IDS.TOGGLE_MARKER_LIST])) {
+        e.preventDefault()
+        if (!e.repeat) setMarkerListOpen((open) => !open)
         return
       }
       
@@ -9073,6 +9087,16 @@ function Timeline({ onActiveToolChange, onStatusChange }) {
             </form>
           </div>
         </div>
+      )}
+
+      {markerListOpen && (
+        <MarkerListPanel
+          markers={markers}
+          selectedMarkerId={selectedMarkerId}
+          formatTime={formatTimelineTimecode}
+          onJump={jumpToListedMarker}
+          onClose={() => setMarkerListOpen(false)}
+        />
       )}
 
       {durationDeltaDialogOpen && (
