@@ -36,7 +36,7 @@ import { getAllKeyframeTimes } from '../utils/keyframes'
 import { TRANSITION_TYPES, TRANSITION_DURATIONS, FRAME_RATE } from '../constants/transitions'
 import { getAudioClipFadeValues } from '../utils/audioClipFades'
 import { buildAudioClipSplitState } from '../utils/audioClipSplit'
-import { buildSplitLeftPieceUpdates, buildSplitRightPieceCarryOver } from '../utils/clipSplit.mjs'
+import { buildRightPieceLinkLookup, buildSplitLeftPieceUpdates, buildSplitRightPieceCarryOver } from '../utils/clipSplit.mjs'
 import { nudgeSelectedClips, trimToPlayhead } from '../utils/playheadEdits.mjs'
 import {
   createMultiClipTrimSession,
@@ -3308,22 +3308,13 @@ function Timeline({ onActiveToolChange, onStatusChange }) {
   // link stay linked to each other, under a link of their own, so the left
   // and right sides of the cut select and move separately.
   const splitClipsTogether = useCallback((clipsToSplit, time) => {
-    const linkCounts = new Map()
-    for (const clip of clipsToSplit) {
-      const linkId = typeof clip.linkGroupId === 'string' ? clip.linkGroupId.trim() : ''
-      if (linkId) linkCounts.set(linkId, (linkCounts.get(linkId) || 0) + 1)
-    }
     const seed = `${useTimelineStore.getState().clipCounter || 0}-${Date.now().toString(36)}`
-    const rightLinkIds = new Map()
-    for (const [linkId, count] of linkCounts) {
-      if (count > 1) rightLinkIds.set(linkId, `link-split-${seed}-${rightLinkIds.size}`)
-    }
+    const rightLinkFor = buildRightPieceLinkLookup(clipsToSplit, seed)
     const created = []
     for (const clip of clipsToSplit) {
-      const linkId = typeof clip.linkGroupId === 'string' ? clip.linkGroupId.trim() : ''
       const newClip = splitClipAtTime(clip, time, {
         saveHistory: false,
-        rightLinkGroupId: rightLinkIds.get(linkId) || null,
+        rightLinkGroupId: rightLinkFor(clip),
       })
       if (newClip?.id) created.push(newClip)
     }
