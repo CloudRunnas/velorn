@@ -16,7 +16,8 @@ const store = module.exports.useTimelineStore, initial = store.getState()
 let gesture
 beforeEach(() => {
   const clip = { id: 'v', name: 'Before', assetId: 'source', type: 'video', trackId: 'video', startTime: 17,
-    speed: 1, duration: 6, trimStart: 2, trimEnd: 8, sourceDuration: 20, keyframes: {}, effects: [] }
+    speed: 1, duration: 6, trimStart: 2, trimEnd: 8, sourceDuration: 20, keyframes: {}, effects: [],
+    linkGroupId: 'pair' }
   store.setState({ ...initial, clips: [clip, { ...clip, id: 'a', type: 'audio', trackId: 'audio' }],
     tracks: [{ id: 'video', type: 'video' }, { id: 'audio', type: 'audio' }], history: [], historyIndex: -1 })
   store.getState().saveToHistory()
