@@ -115,7 +115,7 @@ export const AGENT_TOOLS = [
     name: 'add_timeline_markers',
     mode: 'write',
     description: 'Add timeline markers. Use previewOnly true before applying many markers.',
-    arguments: '{ "markers": [{ "time": 10, "name": "Review", "color": "#ffa500" }], "previewOnly": true }',
+    arguments: '{ "markers": [{ "time": 10, "name": "Review", "description": "Hand shakes in the close-up, use take 3", "color": "#ffa500" }], "previewOnly": true }',
   },
   {
     name: 'remove_timeline_markers',

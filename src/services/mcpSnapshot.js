@@ -258,6 +258,7 @@ function buildTimelineSnapshot(timeline = {}, projectSettings = {}, { includeCli
     markers: (timeline.markers || []).map((marker) => ({
       id: marker.id,
       name: marker.name || marker.label || '',
+      ...(marker.description ? { description: marker.description } : {}),
       time: safeNumber(marker.time, 0),
       color: marker.color || '',
     })),

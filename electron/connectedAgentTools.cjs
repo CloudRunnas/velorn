@@ -233,7 +233,9 @@ function canonicalActionArguments(name, args) {
     else if (entry?.frame !== undefined && entry?.frame !== null) marker.frame = entry.frame
     const label = entry?.label || entry?.name || clean.label || clean.name
     const color = entry?.color || clean.color
+    const description = entry?.description ?? clean.description
     if (label) marker.label = label
+    if (typeof description === 'string' && description.trim()) marker.description = description.trim()
     if (color) marker.color = color
     return marker
   })

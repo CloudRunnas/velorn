@@ -890,6 +890,7 @@
           "toggleRipple": "リップル編集を切り替え",
           "toggleClipEnabled": "選択したクリップの有効／無効を切り替え",
           "addMarker": "再生ヘッド位置にマーカーを追加",
+          "renameMarker": "選択したマーカーの名前を変更",
           "previousClipBoundary": "前の表示クリップ境界へ移動",
           "nextClipBoundary": "次の表示クリップ境界へ移動",
           "matchFrame": "マッチフレーム（再生ヘッド位置のクリップ素材を開く）",
@@ -1280,6 +1281,15 @@
     }
   },
   "timelineEditor": {
+    "markerRename": {
+      "title": "マーカー名を変更",
+      "name": "名前",
+      "description": "説明",
+      "descriptionPlaceholder": "この場面の内容、変更点、レビュー用のメモ",
+      "descriptionHint": "Ctrl+Enter で保存",
+      "cancel": "キャンセル",
+      "save": "保存"
+    },
     "tooltips": {
       "addVideoTrack": "ビデオトラックを追加",
       "addMonoAudioTrack": "モノラルオーディオトラックを追加",

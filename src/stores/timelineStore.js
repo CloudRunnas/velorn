@@ -1302,7 +1302,7 @@ export const useTimelineStore = create(
   transitions: [],
 
   // Timeline markers
-  markers: [], // [{ id, time, label, color }]
+  markers: [], // [{ id, time, label, description?, color }]
   selectedMarkerId: null,
   
   // Selected clips (multi-select support)
@@ -7046,6 +7046,31 @@ export const useTimelineStore = create(
    */
   selectMarker: (markerId = null) => {
     set({ selectedMarkerId: markerId, selectedClipIds: [], selectedTransitionId: null, selectedGap: null })
+  },
+
+  /**
+   * Name a timeline marker and optionally describe it. An empty name brings
+   * back the number; an empty description removes it. Leaving out the
+   * description keeps the current one. Returns whether anything changed, so an
+   * unchanged marker adds no undo step.
+   */
+  renameMarker: (markerId, name, description) => {
+    const label = String(name ?? '').trim()
+    const marker = get().markers.find(m => m.id === markerId)
+    if (!marker) return false
+    const currentDescription = typeof marker.description === 'string' ? marker.description : ''
+    const nextDescription = description === undefined ? currentDescription : String(description ?? '').trim()
+    if (label === (marker.label || '') && nextDescription === currentDescription) return false
+
+    get().saveToHistory()
+    set((s) => ({
+      markers: s.markers.map((m) => {
+        if (m.id !== markerId) return m
+        const { description: _previous, ...rest } = m
+        return nextDescription ? { ...rest, label, description: nextDescription } : { ...rest, label }
+      }),
+    }))
+    return true
   },
 
   /**

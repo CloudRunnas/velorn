@@ -2459,6 +2459,7 @@ function resolveTimelineMarkerInputs(snapshot, args = {}) {
       frame: args.frame,
       label: args.label,
       name: args.name,
+      description: args.description,
       color: args.color,
     }]
 
@@ -2483,16 +2484,25 @@ function resolveTimelineMarkerInputs(snapshot, args = {}) {
     const frame = Math.max(0, Math.round(clampedTime * fps))
     const timeSeconds = roundTime(frame / fps)
     const label = String(entry?.label || entry?.name || args.label || '').trim().slice(0, 160)
+    const description = normalizeMarkerDescription(entry?.description ?? args.description)
     markers.push({
       timeSeconds,
       frame,
       timecode: formatTimelineTimecode(timeSeconds, fps),
       label,
+      ...(description ? { description } : {}),
       color: normalizeClipLabelColor(rawColor) || defaultColor,
     })
   }
 
   return { markers }
+}
+
+// Marker descriptions are free text (notes, review comments); same limit as the marker dialog.
+const MARKER_DESCRIPTION_MAX_LENGTH = 4000
+
+function normalizeMarkerDescription(value) {
+  return String(value ?? '').trim().slice(0, MARKER_DESCRIPTION_MAX_LENGTH)
 }
 
 function markerRef(marker, fps = 24) {
@@ -2501,6 +2511,7 @@ function markerRef(marker, fps = 24) {
     time: roundTime(toFiniteNumber(marker?.time, 0)),
     timecode: formatTimelineTimecode(toFiniteNumber(marker?.time, 0), fps),
     label: marker?.label || marker?.name || '',
+    ...(marker?.description ? { description: marker.description } : {}),
     color: marker?.color || '',
   }
 }
@@ -3975,6 +3986,7 @@ function resolveTimelineMarkerUpdateTargets(snapshot, args = {}) {
   const fps = Math.max(1, toFiniteNumber(timeline?.fps, 24))
   const duration = Math.max(0, toFiniteNumber(timeline?.duration, 0))
   const labelProvided = Object.prototype.hasOwnProperty.call(args, 'label')
+  const descriptionProvided = Object.prototype.hasOwnProperty.call(args, 'description')
   const colorProvided = Object.prototype.hasOwnProperty.call(args, 'newColor')
     || Object.prototype.hasOwnProperty.call(args, 'setColor')
   const rawNewColor = String(args.newColor ?? args.setColor ?? '').trim()
@@ -3989,9 +4001,9 @@ function resolveTimelineMarkerUpdateTargets(snapshot, args = {}) {
     return { error: 'Invalid new marker color. Use a hex color like #f97316.', markers: [], missingMarkerIds: [] }
   }
 
-  if (!labelProvided && !colorProvided && !hasAbsoluteTime && !hasTimeOffset) {
+  if (!labelProvided && !descriptionProvided && !colorProvided && !hasAbsoluteTime && !hasTimeOffset) {
     return {
-      error: 'Provide label, newColor, setColor, timeSeconds, frame, or timeOffsetSeconds to update timeline markers.',
+      error: 'Provide label, description, newColor, setColor, timeSeconds, frame, or timeOffsetSeconds to update timeline markers.',
       markers: [],
       missingMarkerIds: target.missingMarkerIds || [],
     }
@@ -4019,6 +4031,9 @@ function resolveTimelineMarkerUpdateTargets(snapshot, args = {}) {
       ? String(args.label || '').trim().slice(0, 160)
       : (marker?.label || marker?.name || '')
     const color = colorProvided ? normalizedNewColor : (marker?.color || '')
+    const description = descriptionProvided
+      ? normalizeMarkerDescription(args.description)
+      : (marker?.description || '')
     return {
       id: marker.id,
       time: roundedTime,
@@ -4026,6 +4041,7 @@ function resolveTimelineMarkerUpdateTargets(snapshot, args = {}) {
       frame: roundedFrame,
       timecode: formatTimelineTimecode(roundedTime, fps),
       label,
+      ...(description ? { description } : {}),
       color,
       previous: markerRef(marker, fps),
     }
@@ -4035,6 +4051,7 @@ function resolveTimelineMarkerUpdateTargets(snapshot, args = {}) {
     mode: target.mode || '',
     markers: target.markers || [],
     updates,
+    descriptionProvided,
     missingMarkerIds: target.missingMarkerIds || [],
   }
 }
@@ -8510,6 +8527,7 @@ function createToolDefinitions() {
                 timeSeconds: { type: 'number', description: 'Marker time in seconds.' },
                 frame: { type: 'integer', description: 'Marker frame number. Used when timeSeconds is omitted.' },
                 label: { type: 'string', description: 'Short marker label.' },
+                description: { type: 'string', description: 'Optional longer marker description, e.g. notes or a review comment (up to 4000 characters, line breaks allowed).' },
                 color: { type: 'string', description: 'Optional hex #RRGGBB marker color.' },
               },
             },
@@ -8526,6 +8544,10 @@ function createToolDefinitions() {
           label: {
             type: 'string',
             description: 'Single-marker label.',
+          },
+          description: {
+            type: 'string',
+            description: 'Single-marker description (notes or review comment, up to 4000 characters).',
           },
           color: {
             type: 'string',
@@ -8586,7 +8608,7 @@ function createToolDefinitions() {
     },
     {
       name: 'set_timeline_marker_properties',
-      description: 'Rename, recolor, or move existing timeline markers by ID, color, label text, or time range. Undoable in Velorn; use previewOnly before changing many review markers.',
+      description: 'Rename, describe, recolor, or move existing timeline markers by ID, color, label text, or time range. Undoable in Velorn; use previewOnly before changing many review markers.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -8618,6 +8640,10 @@ function createToolDefinitions() {
           label: {
             type: 'string',
             description: 'Replacement marker label. Use an empty string to clear marker labels.',
+          },
+          description: {
+            type: 'string',
+            description: 'Replacement marker description (notes or review comment, up to 4000 characters, line breaks allowed). Use an empty string to remove it. Omit to keep the current description.',
           },
           newColor: {
             type: 'string',
@@ -13541,6 +13567,9 @@ class ComfyStudioMcpServer {
           id: marker.id,
           time: marker.time,
           label: marker.label,
+          // Only send a description when the call sets one, so the renderer keeps
+          // the current text otherwise; an empty string removes it.
+          ...(target.descriptionProvided ? { description: marker.description || '' } : {}),
           color: marker.color,
         })),
       },

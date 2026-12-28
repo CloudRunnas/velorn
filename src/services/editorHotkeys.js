@@ -6,6 +6,7 @@ export const EDITOR_HOTKEY_IDS = {
   TOGGLE_RIPPLE: 'timeline.toggleRipple',
   TOGGLE_CLIP_ENABLED: 'timeline.toggleClipEnabled',
   ADD_MARKER: 'timeline.addMarker',
+  RENAME_MARKER: 'timeline.renameMarker',
   PREVIOUS_CLIP_BOUNDARY: 'timeline.previousClipBoundary',
   NEXT_CLIP_BOUNDARY: 'timeline.nextClipBoundary',
   PREVIOUS_MARKER: 'timeline.previousMarker',
@@ -83,6 +84,12 @@ export const EDITOR_HOTKEY_DEFINITIONS = [
     label: 'Add marker at playhead',
     description: 'Timeline navigation',
     defaultBinding: 'M',
+  },
+  {
+    id: EDITOR_HOTKEY_IDS.RENAME_MARKER,
+    label: 'Rename selected marker',
+    description: 'Timeline navigation',
+    defaultBinding: 'N',
   },
   {
     id: EDITOR_HOTKEY_IDS.PREVIOUS_CLIP_BOUNDARY,
@@ -257,6 +264,8 @@ export const EDITOR_HOTKEY_PRESETS = [
       [EDITOR_HOTKEY_IDS.SPLIT_ACTIVE]: 'Ctrl+\\',
       [EDITOR_HOTKEY_IDS.SPLIT_ALL]: 'Ctrl+Shift+\\',
       [EDITOR_HOTKEY_IDS.TOGGLE_SNAPPING]: 'N',
+      // N is snapping here, so naming a marker moves next to adding one.
+      [EDITOR_HOTKEY_IDS.RENAME_MARKER]: 'Shift+M',
       [EDITOR_HOTKEY_IDS.ADD_MARKER]: 'M',
     },
   },
@@ -269,6 +278,8 @@ export const EDITOR_HOTKEY_PRESETS = [
       [EDITOR_HOTKEY_IDS.SPLIT_ACTIVE]: 'Ctrl+B',
       [EDITOR_HOTKEY_IDS.SPLIT_ALL]: 'Ctrl+Shift+B',
       [EDITOR_HOTKEY_IDS.TOGGLE_SNAPPING]: 'N',
+      // N is snapping here, so naming a marker moves next to adding one.
+      [EDITOR_HOTKEY_IDS.RENAME_MARKER]: 'Shift+M',
       [EDITOR_HOTKEY_IDS.ADD_MARKER]: 'M',
     },
   },

@@ -238,11 +238,19 @@ function getTimelineEndTimeForMcp(clips = [], fallback = 0) {
   )
 }
 
+// Same limit as the marker dialog and the MCP server.
+const MARKER_DESCRIPTION_MAX_LENGTH = 4000
+
+function normalizeMarkerDescription(value) {
+  return String(value ?? '').trim().slice(0, MARKER_DESCRIPTION_MAX_LENGTH)
+}
+
 function summarizeMarker(marker) {
   return {
     id: marker.id,
     time: Number(marker.time) || 0,
     label: marker.label || '',
+    ...(marker.description ? { description: marker.description } : {}),
     color: marker.color || '',
   }
 }
@@ -3011,10 +3019,12 @@ function handleAddTimelineMarkers(payload = {}) {
         ? frame / fps
         : Number(state.playheadPosition) || 0
     const markerTime = roundToTimelineFrame(Math.max(0, Math.min(duration, rawTime)), fps)
+    const description = normalizeMarkerDescription(entry?.description)
     return {
       id: `marker-${markerCounter + index}`,
       time: markerTime,
       label: String(entry?.label || entry?.name || '').trim().slice(0, 160),
+      ...(description ? { description } : {}),
       color: normalizeMarkerColor(entry?.color),
     }
   })
@@ -3115,6 +3125,9 @@ function handleSetTimelineMarkerProperties(payload = {}) {
       label: Object.prototype.hasOwnProperty.call(entry, 'label')
         ? String(entry.label || '').trim().slice(0, 160)
         : (current.label || ''),
+      description: Object.prototype.hasOwnProperty.call(entry, 'description')
+        ? normalizeMarkerDescription(entry.description)
+        : (current.description || ''),
       color: Object.prototype.hasOwnProperty.call(entry, 'color')
         ? normalizeOptionalMarkerColor(entry.color)
         : (current.color || ''),
@@ -3135,7 +3148,9 @@ function handleSetTimelineMarkerProperties(payload = {}) {
     markers: (currentState.markers || [])
       .map((marker) => {
         const update = updatesById.get(marker.id)
-        return update ? { ...marker, ...update } : marker
+        if (!update) return marker
+        const { description, ...rest } = { ...marker, ...update }
+        return description ? { ...rest, description } : rest
       })
       .sort((a, b) => a.time - b.time),
   }))

@@ -57,10 +57,10 @@ const keyframeProperties = [...transformNumbers, ...colorNumbers,
   'strokeWidth', 'strokeOpacity', 'cornerRadius', 'sides', 'speed',
   ...['shadows', 'midtones', 'highlights'].flatMap(group => colorNumbers.map(key => `${group}.${key}`))]
 const rules = {
-  add_timeline_markers: shape({ ...controls, ...fields('timeSeconds frame limit', number), ...fields('label color', string),
-    markers: array(shape({ ...fields('timeSeconds time frame', number), ...fields('label name color', string) })) }),
+  add_timeline_markers: shape({ ...controls, ...fields('timeSeconds frame limit', number), ...fields('label description color', string),
+    markers: array(shape({ ...fields('timeSeconds time frame', number), ...fields('label name description color', string) })) }),
   remove_timeline_markers: shape({ ...controls, ...markerTargets }),
-  set_timeline_marker_properties: shape({ ...controls, ...markerTargets, ...fields('label newColor setColor', string), ...fields('timeSeconds frame timeOffsetSeconds', number) }),
+  set_timeline_marker_properties: shape({ ...controls, ...markerTargets, ...fields('label description newColor setColor', string), ...fields('timeSeconds frame timeOffsetSeconds', number) }),
   add_track: shape({ ...controls, type: oneOf(['video', 'audio']), name: string, channels: oneOf(['mono', 'stereo']) }),
   update_track: shape({ ...controls, trackId: id, name: string, ...fields('muted solo locked visible', boolean),
     ...fields('volume pan index newIndex', number), channels: oneOf(['mono', 'stereo']) }),
